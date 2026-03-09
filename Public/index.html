@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Esri Colombia API</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', sans-serif; background: #0f0f0f; color: #fff; }
+
+    header {
+      background: #111; border-bottom: 1px solid #222;
+      padding: 16px 24px; display: flex; align-items: center; gap: 12px;
+    }
+    header .logo {
+      width: 32px; height: 32px; background: #10b981;
+      border-radius: 8px; display: grid; place-items: center;
+      font-weight: bold; color: #000;
+    }
+    header h1 { font-size: 15px; }
+    header p { font-size: 12px; color: #555; }
+
+    .tabs {
+      display: flex; gap: 4px; padding: 12px 24px;
+      border-bottom: 1px solid #1a1a1a; background: #111;
+    }
+    .tab {
+      padding: 8px 16px; border-radius: 8px; border: none;
+      background: transparent; color: #666; cursor: pointer; font-size: 13px;
+    }
+    .tab.active { background: #10b98120; color: #10b981; }
+
+    .content { max-width: 860px; margin: 24px auto; padding: 0 24px; }
+
+    .card {
+      background: #111; border: 1px solid #1e1e1e;
+      border-radius: 12px; padding: 20px; margin-bottom: 12px;
+    }
+    .card h3 { font-size: 11px; color: #555; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 14px; }
+
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+
+    label { font-size: 11px; color: #666; display: block; margin-bottom: 4px; text-transform: uppercase; }
+    input, select {
+      width: 100%; background: #1a1a1a; border: 1px solid #2a2a2a;
+      border-radius: 8px; padding: 8px 12px; color: #fff; font-size: 13px; outline: none;
+    }
+    input:focus, select:focus { border-color: #10b981; }
+
+    button {
+      background: #10b981; color: #000; border: none; border-radius: 8px;
+      padding: 8px 16px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    button:hover { background: #0ea572; }
+    button.danger {
+      background: #1a1a1a; color: #888; border: 1px solid #2a2a2a;
+    }
+    button.danger:hover { background: #dc2626; color: #fff; border-color: #dc2626; }
+
+    .list { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+    .item {
+      background: #111; border: 1px solid #1e1e1e; border-radius: 10px;
+      padding: 12px 16px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .item-title { font-size: 14px; font-weight: 500; }
+    .item-sub { font-size: 12px; color: #555; margin-top: 2px; }
+
+    .badge {
+      font-size: 11px; padding: 2px 8px; border-radius: 20px;
+      background: #10b98120; color: #10b981; border: 1px solid #10b98140;
+      font-family: monospace;
+    }
+    .badge.blue { background: #3b82f620; color: #60a5fa; border-color: #3b82f640; }
+    .badge.amber { background: #f59e0b20; color: #fbbf24; border-color: #f59e0b40; }
+
+    .tags { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
+
+    .empty { text-align: center; color: #333; padding: 32px; font-size: 13px; }
+
+    .toast {
+      position: fixed; bottom: 24px; right: 24px;
+      background: #10b981; color: #000; padding: 12px 20px;
+      border-radius: 10px; font-size: 13px; font-weight: 600;
+      display: none; z-index: 100;
+    }
+    .toast.error { background: #dc2626; color: #fff; }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .enroll-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">E</div>
+  <div>
+    <h1>Esri Colombia API</h1>
+    <p>NestJS · TypeORM · SQLite</p>
+  </div>
+</header>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('usuarios')">👤 Usuarios</button>
+  <button class="tab" onclick="switchTab('perfiles')">🪪 Perfiles</button>
+  <button class="tab" onclick="switchTab('cursos')">📚 Cursos</button>
+  <button class="tab" onclick="switchTab('estudiantes')">🎓 Estudiantes</button>
+</div>
+
+<div class="content">
+
+  <!-- USUARIOS -->
+  <div class="section active" id="sec-usuarios">
+    <div class="card">
+      <h3>Crear Usuario</h3>
+      <div class="grid2">
+        <div><label>Username</label><input id="u-username" placeholder="johndoe" /></div>
+        <div><label>Email</label><input id="u-email" placeholder="john@esri.com" /></div>
+        <div><label>Password</label><input id="u-password" type="password" placeholder="••••••" /></div>
+        <div><label>Rol</label>
+          <select id="u-role">
+            <option value="usuario">usuario</option>
+            <option value="admin">admin</option>
+            <option value="instructor">instructor</option>
+          </select>
+        </div>
+      </div>
+      <button onclick="crearUsuario()">+ Crear Usuario</button>
+    </div>
+    <div class="list" id="lista-usuarios"><div class="empty">Cargando...</div></div>
+  </div>
+
+  <!-- PERFILES -->
+  <div class="section" id="sec-perfiles">
+    <div class="card">
+      <h3>Crear Perfil <span style="color:#10b981">(1:1 con Usuario)</span></h3>
+      <div class="grid2">
+        <div><label>Primer Nombre</label><input id="p-nombre" placeholder="John" /></div>
+        <div><label>Apellido</label><input id="p-apellido" placeholder="Doe" /></div>
+        <div><label>Descripción</label><input id="p-desc" placeholder="GIS Developer..." /></div>
+        <div><label>Usuario ID</label><input id="p-uid" type="number" placeholder="1" /></div>
+      </div>
+      <button onclick="crearPerfil()">+ Crear Perfil</button>
+    </div>
+    <div class="list" id="lista-perfiles"><div class="empty">Cargando...</div></div>
+  </div>
+
+  <!-- CURSOS -->
+  <div class="section" id="sec-cursos">
+    <div class="card">
+      <h3>Crear Curso</h3>
+      <div class="grid2">
+        <div><label>Título</label><input id="c-titulo" placeholder="ArcGIS Pro Básico" /></div>
+        <div><label>Descripción</label><input id="c-desc" placeholder="Descripción..." /></div>
+      </div>
+      <button onclick="crearCurso()">+ Crear Curso</button>
+    </div>
+    <div class="list" id="lista-cursos"><div class="empty">Cargando...</div></div>
+  </div>
+
+  <!-- ESTUDIANTES -->
+  <div class="section" id="sec-estudiantes">
+    <div class="card">
+      <h3>Crear Estudiante</h3>
+      <div class="grid2">
+        <div><label>Nombre</label><input id="e-nombre" placeholder="María García" /></div>
+        <div><label>Email</label><input id="e-email" placeholder="maria@test.com" /></div>
+      </div>
+      <button onclick="crearEstudiante()">+ Crear Estudiante</button>
+    </div>
+    <div class="card">
+      <h3>Inscribir en Curso <span style="color:#10b981">(M:N)</span></h3>
+      <div class="enroll-grid">
+        <div><label>Estudiante</label><select id="e-sel-est"><option value="">Seleccionar...</option></select></div>
+        <div><label>Curso</label><select id="e-sel-cur"><option value="">Seleccionar...</option></select></div>
+      </div>
+      <button onclick="inscribir()">🔗 Inscribir</button>
+    </div>
+    <div class="list" id="lista-estudiantes"><div class="empty">Cargando...</div></div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const API = 'http://localhost:3000';
+
+  // ── Utilidades ──
+  async function get(path) {
+    const r = await fetch(API + path);
+    return r.json();
+  }
+  async function post(path, body) {
+    const r = await fetch(API + path, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    return r.json();
+  }
+  async function del(path) {
+    await fetch(API + path, { method: 'DELETE' });
+  }
+
+  function toast(msg, error = false) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast' + (error ? ' error' : '');
+    t.style.display = 'block';
+    setTimeout(() => t.style.display = 'none', 3000);
+  }
+
+  function switchTab(name) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('sec-' + name).classList.add('active');
+    event.target.classList.add('active');
+    if (name === 'usuarios') cargarUsuarios();
+    if (name === 'perfiles') cargarPerfiles();
+    if (name === 'cursos') cargarCursos();
+    if (name === 'estudiantes') cargarEstudiantes();
+  }
+
+  // ── USUARIOS ──
+  async function cargarUsuarios() {
+    const data = await get('/usuarios');
+    const lista = document.getElementById('lista-usuarios');
+    if (!data.length) { lista.innerHTML = '<div class="empty">No hay usuarios</div>'; return; }
+    lista.innerHTML = data.map(u => `
+      <div class="item">
+        <div>
+          <div class="item-title">${u.username}</div>
+          <div class="item-sub">${u.email}</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span class="badge ${u.role === 'admin' ? 'amber' : 'blue'}">${u.role}</span>
+          <span class="badge">ID: ${u.id}</span>
+          <button class="danger" onclick="eliminarUsuario(${u.id})">✕</button>
+        </div>
+      </div>`).join('');
+  }
+
+  async function crearUsuario() {
+    const username = document.getElementById('u-username').value;
+    const email = document.getElementById('u-email').value;
+    const password = document.getElementById('u-password').value;
+    const role = document.getElementById('u-role').value;
+    if (!username || !email || !password) return toast('Completa todos los campos', true);
+    await post('/usuarios', { username, email, password, role });
+    toast('Usuario creado ✓');
+    ['u-username','u-email','u-password'].forEach(id => document.getElementById(id).value = '');
+    cargarUsuarios();
+  }
+
+  async function eliminarUsuario(id) {
+    await del('/usuarios/' + id);
+    toast('Usuario eliminado');
+    cargarUsuarios();
+  }
+
+  // ── PERFILES ──
+  async function cargarPerfiles() {
+    const data = await get('/perfiles');
+    const lista = document.getElementById('lista-perfiles');
+    if (!data.length) { lista.innerHTML = '<div class="empty">No hay perfiles</div>'; return; }
+    lista.innerHTML = data.map(p => `
+      <div class="item">
+        <div>
+          <div class="item-title">${p.Primer_nombre} ${p.Apellido}</div>
+          <div class="item-sub">${p.Descripcion || 'Sin descripción'}</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span class="badge blue">Usuario #${p.usuarioId}</span>
+          <button class="danger" onclick="eliminarPerfil(${p.id})">✕</button>
+        </div>
+      </div>`).join('');
+  }
+
+  async function crearPerfil() {
+    const Primer_nombre = document.getElementById('p-nombre').value;
+    const Apellido = document.getElementById('p-apellido').value;
+    const Descripcion = document.getElementById('p-desc').value;
+    const usuarioId = parseInt(document.getElementById('p-uid').value);
+    if (!Primer_nombre || !Apellido || !usuarioId) return toast('Completa los campos requeridos', true);
+    await post('/perfiles', { Primer_nombre, Apellido, Descripcion, usuarioId });
+    toast('Perfil creado ✓');
+    ['p-nombre','p-apellido','p-desc','p-uid'].forEach(id => document.getElementById(id).value = '');
+    cargarPerfiles();
+  }
+
+  async function eliminarPerfil(id) {
+    await del('/perfiles/' + id);
+    toast('Perfil eliminado');
+    cargarPerfiles();
+  }
+
+  // ── CURSOS ──
+  async function cargarCursos() {
+    const data = await get('/cursos');
+    const lista = document.getElementById('lista-cursos');
+    if (!data.length) { lista.innerHTML = '<div class="empty">No hay cursos</div>'; return; }
+    lista.innerHTML = data.map(c => `
+      <div class="item">
+        <div>
+          <div class="item-title">${c.titulo}</div>
+          <div class="item-sub">${c.descripcion || 'Sin descripción'}</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span class="badge">${c.estudiantes?.length || 0} estudiantes</span>
+          <span class="badge blue">ID: ${c.id}</span>
+          <button class="danger" onclick="eliminarCurso(${c.id})">✕</button>
+        </div>
+      </div>`).join('');
+  }
+
+  async function crearCurso() {
+    const titulo = document.getElementById('c-titulo').value;
+    const descripcion = document.getElementById('c-desc').value;
+    if (!titulo) return toast('El título es requerido', true);
+    await post('/cursos', { titulo, descripcion });
+    toast('Curso creado ✓');
+    ['c-titulo','c-desc'].forEach(id => document.getElementById(id).value = '');
+    cargarCursos();
+  }
+
+  async function eliminarCurso(id) {
+    await del('/cursos/' + id);
+    toast('Curso eliminado');
+    cargarCursos();
+  }
+
+  // ── ESTUDIANTES ──
+  async function cargarEstudiantes() {
+    const [estudiantes, cursos] = await Promise.all([get('/estudiantes'), get('/cursos')]);
+
+    // Llenar selects de inscripción
+    document.getElementById('e-sel-est').innerHTML =
+      '<option value="">Seleccionar...</option>' +
+      estudiantes.map(e => `<option value="${e.id}">${e.Nombre}</option>`).join('');
+    document.getElementById('e-sel-cur').innerHTML =
+      '<option value="">Seleccionar...</option>' +
+      cursos.map(c => `<option value="${c.id}">${c.titulo}</option>`).join('');
+
+    const lista = document.getElementById('lista-estudiantes');
+    if (!estudiantes.length) { lista.innerHTML = '<div class="empty">No hay estudiantes</div>'; return; }
+    lista.innerHTML = estudiantes.map(e => `
+      <div class="item">
+        <div>
+          <div class="item-title">${e.Nombre}</div>
+          <div class="item-sub">${e.email}</div>
+          <div class="tags">
+            ${e.cursos?.length
+              ? e.cursos.map(c => `<span class="badge blue">${c.titulo}</span>`).join('')
+              : '<span style="font-size:11px;color:#333">Sin cursos</span>'}
+          </div>
+        </div>
+        <button class="danger" onclick="eliminarEstudiante(${e.id})">✕</button>
+      </div>`).join('');
+  }
+
+  async function crearEstudiante() {
+    const Nombre = document.getElementById('e-nombre').value;
+    const email = document.getElementById('e-email').value;
+    if (!Nombre || !email) return toast('Completa todos los campos', true);
+    await post('/estudiantes', { Nombre, email });
+    toast('Estudiante creado ✓');
+    ['e-nombre','e-email'].forEach(id => document.getElementById(id).value = '');
+    cargarEstudiantes();
+  }
+
+  async function inscribir() {
+    const estudianteId = document.getElementById('e-sel-est').value;
+    const cursoId = document.getElementById('e-sel-cur').value;
+    if (!estudianteId || !cursoId) return toast('Selecciona estudiante y curso', true);
+    await post(`/estudiantes/${estudianteId}/inscribir/${cursoId}`, {});
+    toast('¡Inscripción exitosa! ✓');
+    cargarEstudiantes();
+  }
+
+  async function eliminarEstudiante(id) {
+    await del('/estudiantes/' + id);
+    toast('Estudiante eliminado');
+    cargarEstudiantes();
+  }
+
+  // Carga inicial
+  cargarUsuarios();
+</script>
+</body>
+</html>
