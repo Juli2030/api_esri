@@ -11,7 +11,7 @@
 
 Primero clona el repositorio e instalar las dependencias:
 ```bash
-git clone https://github.com/TU_USUARIO/esri-api.git
+git clone (https://github.com/Juli2030/api_esri)
 cd api_prueba_esri
 npm install
 ```
@@ -38,4 +38,4 @@ npm run start:dev
 
 ## Demo desplegada
 
-https://TU-APP.onrender.com
+[https://TU-APP.onrender.com](https://api-esri-5q5v.onrender.com)
